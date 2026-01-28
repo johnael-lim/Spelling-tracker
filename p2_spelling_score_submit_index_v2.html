@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spelling Score Submit</title>
+  <style>
+    :root{
+      --bg:#f3f6ff;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#475569;
+      --border:#d7dce3;
+      --primary:#2563eb;
+      --primary2:#1d4ed8;
+      --okbg:#e8fff1;
+      --ok:#106b2d;
+      --errbg:#ffecec;
+      --err:#8a1f1f;
+      --warnbg:#fff7ed;
+      --warn:#9a3412;
+      --shadow: 0 6px 18px rgba(0,0,0,.08);
+      --r:18px;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--r);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(215,220,227,.6);
+    }
+    .title{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom: 6px;
+    }
+    .badge{
+      width:44px;height:44px;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color:white;
+      font-weight:900;
+      font-size: 1.1rem;
+      flex: 0 0 auto;
+    }
+    h1{
+      margin:0;
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+    .subtitle{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.35;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media(min-width:640px){
+      .grid{ grid-template-columns: 1.2fr .8fr; align-items: start; }
+    }
+    label{
+      display:block;
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin: 0 0 8px;
+    }
+    input{
+      width:100%;
+      padding: 16px 14px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      font-size: 1.1rem;
+      outline: none;
+    }
+    input:focus{ border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37,99,235,.14); }
+    .hint{
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.35;
+    }
+    .scoreBox{
+      background:#f8fafc;
+      border:2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .scoreRow{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .scoreNum{
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: .5px;
+      min-width: 90px;
+      text-align:center;
+      background: white;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      flex: 1 1 auto;
+    }
+    .btnCol{ display:flex; flex-direction: column; gap: 10px; }
+    .btn{
+      border:0;
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:disabled{ opacity:.6; cursor:not-allowed; }
+    .btnPlus{ background: var(--primary); color:white; }
+    .btnPlus:active{ background: var(--primary2); }
+    .btnMinus{ background: #0b1220; color:white; }
+    .btnMinus:active{ background:#020617; }
+    .submit{
+      width:100%;
+      margin-top: 14px;
+      background: #16a34a;
+      color: white;
+      font-size: 1.35rem;
+      padding: 16px;
+      border-radius: 18px;
+    }
+    .submit:active{ background:#15803d; }
+    .msg{
+      display:none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-weight: 900;
+      line-height: 1.3;
+      font-size: 1.02rem;
+    }
+    .ok{ display:block; background: var(--okbg); color: var(--ok); }
+    .err{ display:block; background: var(--errbg); color: var(--err); }
+    .warn{ display:block; background: var(--warnbg); color: var(--warn); }
+    .miniRow{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center;
+      margin-top: 10px;
+    }
+    .miniBtn{
+      background:white;
+      border:2px solid var(--border);
+      color:#0b1220;
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-weight: 900;
+      cursor:pointer;
+      font-size: 1rem;
+    }
+    .miniBtn:active{ background:#eef2ff; }
+    .pill{
+      display:inline-block;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:2px solid var(--border);
+      color: var(--muted);
+      font-weight: 900;
+      background:white;
+    }
+    .smallPrint{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.35;
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">
+        <div class="badge">Aa</div>
+        <div>
+          <h1>Spelling Score</h1>
+          <div class="subtitle">
+            Type your <b>full name</b> and your <b>Spelling Unit</b>, then set your score and tap <b>Submit</b>.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="nameInput">My name</label>
+          <input id="nameInput" type="text" autocomplete="name" placeholder="e.g. Aaron Tan" />
+          <div class="hint">Please type your name exactly as your teacher writes it.</div>
+
+          <label for="unitInput" style="margin-top:14px;">Spelling Unit</label>
+          <input id="unitInput" type="text" inputmode="text" placeholder="e.g. Unit 3" />
+          <div class="hint">Example: Unit 3 / U3 / Week 3 (follow your teacher’s instructions).</div>
+
+          <button id="submitBtn" class="btn submit">Submit ✅</button>
+
+          <div id="okMsg" class="msg ok"></div>
+          <div id="warnMsg" class="msg warn"></div>
+          <div id="errMsg" class="msg err"></div>
+
+          <div class="miniRow">
+            <span class="pill">Pending: <span id="pendingCount">0</span></span>
+            <button id="retryBtn" class="miniBtn">Retry</button>
+            <button id="clearBtn" class="miniBtn">Clear</button>
+          </div>
+
+          <div class="smallPrint">
+            If the internet is down, your score may be saved as “Pending”. Your teacher can tap “Retry” later to send it.
+          </div>
+        </div>
+
+        <div class="scoreBox">
+          <label>My score</label>
+          <div class="scoreRow">
+            <div class="scoreNum" id="scoreDisplay">0</div>
+            <div class="btnCol">
+              <button id="plusBtn" class="btn btnPlus" aria-label="Increase score">+1</button>
+              <button id="minusBtn" class="btn btnMinus" aria-label="Decrease score">−1</button>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:10px;">
+            Tap +1 or −1 until you reach your score.
+          </div>
+          <div class="miniRow" style="margin-top:12px;">
+            <button class="miniBtn" data-add="5">+5</button>
+            <button class="miniBtn" data-add="10">+10</button>
+            <button class="miniBtn" data-set="0">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***************************************************************
+     * P2 FRIENDLY SCORE SUBMISSION (GitHub Pages)
+     *
+     * ✅ No iPad “prep” needed.
+     * Students type their name + spelling unit + set score with big buttons.
+     *
+     * IMPORTANT (teacher):
+     * - Paste your Apps Script Web App URL (must end with /exec) below.
+     ***************************************************************/
+
+    // === TEACHER SETTING ===
+    const WEB_APP_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE"; // must end with /exec
+    const COMPONENT = "Spelling";
+    // =======================
+
+    // Offline-safe queue (stored on the device). If the iPad clears website data, pending may be lost.
+    const KEY_PENDING = "p2_marks_pending_v2";
+
+    const nameInput = document.getElementById("nameInput");
+    const unitInput = document.getElementById("unitInput");
+
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const plusBtn = document.getElementById("plusBtn");
+    const minusBtn = document.getElementById("minusBtn");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const okMsg = document.getElementById("okMsg");
+    const warnMsg = document.getElementById("warnMsg");
+    const errMsg = document.getElementById("errMsg");
+
+    const pendingCount = document.getElementById("pendingCount");
+    const retryBtn = document.getElementById("retryBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let score = 0;
+
+    function normalizeText(s){
+      return String(s || "")
+        .replace(/\s+/g, " ")
+        .replace(/^\uFEFF/, "")
+        .trim();
+    }
+
+    function showOnly(whichEl, text){
+      okMsg.style.display = "none";
+      warnMsg.style.display = "none";
+      errMsg.style.display = "none";
+      if (!whichEl) return;
+      whichEl.textContent = text;
+      whichEl.style.display = "block";
+    }
+
+    function getPending(){
+      try { return JSON.parse(localStorage.getItem(KEY_PENDING) || "[]"); }
+      catch { return []; }
+    }
+
+    function setPending(arr){
+      localStorage.setItem(KEY_PENDING, JSON.stringify(arr));
+      pendingCount.textContent = String(arr.length);
+    }
+
+    function addPending(payload){
+      const arr = getPending();
+      arr.push(payload);
+      setPending(arr);
+    }
+
+    function clearPending(){
+      setPending([]);
+    }
+
+    function updateScoreDisplay(){
+      scoreDisplay.textContent = String(score);
+      minusBtn.disabled = score <= 0;
+      // No max cap (by request). Keep a soft ceiling to prevent accidental huge numbers.
+      plusBtn.disabled = score >= 100; // safety cap
+    }
+
+    function isValidExecUrl(url){
+      if (!url) return false;
+      try {
+        const u = new URL(url);
+        return u.hostname.includes("script.google.com") && u.pathname.endsWith("/exec");
+      } catch {
+        return false;
+      }
+    }
+
+    async function postScore(payload){
+      if (!isValidExecUrl(WEB_APP_URL)) {
+        throw new Error("Teacher setup needed: WEB_APP_URL is not set correctly in the HTML.");
+      }
+
+      const res = await fetch(WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type":"application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const json = await res.json();
+      if (!json || json.ok !== true) {
+        throw new Error((json && json.error) ? json.error : "Server error");
+      }
+      return json;
+    }
+
+    function buildPayload(){
+      const name = normalizeText(nameInput.value);
+      const unit = normalizeText(unitInput.value);
+      return {
+        name,
+        unit,             // NEW
+        component: COMPONENT,
+        score
+        // Timestamp should be created server-side in Apps Script
+      };
+    }
+
+    function validate(){
+      const name = normalizeText(nameInput.value);
+      const unit = normalizeText(unitInput.value);
+
+      if (!name) return "Please type your name.";
+      if (name.length < 3) return "Please type your full name.";
+      if (!unit) return "Please type your Spelling Unit.";
+      if (unit.length < 1) return "Please type your Spelling Unit.";
+      if (score < 0 || score > 100) return "Score looks wrong. Please check.";
+      return "";
+    }
+
+    async function submitOnce(payload){
+      try {
+        await postScore(payload);
+        showOnly(okMsg, "Submitted! ✅ Thank you.");
+        // reset for next student
+        score = 0;
+        updateScoreDisplay();
+        nameInput.value = "";
+        unitInput.value = "";
+        nameInput.focus();
+      } catch (e) {
+        addPending(payload);
+        showOnly(warnMsg, "Wi‑Fi issue. Your score is saved as Pending. Tap “Retry” later.");
+      }
+    }
+
+    async function retryPending(){
+      const pending = getPending();
+      if (pending.length === 0) {
+        showOnly(okMsg, "No pending scores ✅");
+        return;
+      }
+
+      const still = [];
+      let sent = 0;
+
+      for (const p of pending) {
+        try {
+          await postScore(p);
+          sent++;
+        } catch {
+          still.push(p);
+        }
+      }
+
+      setPending(still);
+
+      if (sent > 0 && still.length === 0) {
+        showOnly(okMsg, `All pending sent ✅ (${sent})`);
+      } else if (sent > 0) {
+        showOnly(warnMsg, `Sent ${sent}. Still pending: ${still.length}.`);
+      } else {
+        showOnly(errMsg, "Still cannot send. Please check Wi‑Fi.");
+      }
+    }
+
+    // Buttons
+    plusBtn.addEventListener("click", () => {
+      score = Math.min(100, score + 1); // safety cap
+      updateScoreDisplay();
+    });
+
+    minusBtn.addEventListener("click", () => {
+      score = Math.max(0, score - 1);
+      updateScoreDisplay();
+    });
+
+    document.querySelectorAll("[data-add]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const add = Number(btn.getAttribute("data-add"));
+        score = Math.min(100, score + add); // safety cap
+        updateScoreDisplay();
+      });
+    });
+
+    document.querySelectorAll("[data-set]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const setTo = Number(btn.getAttribute("data-set"));
+        score = Math.max(0, Math.min(100, setTo));
+        updateScoreDisplay();
+      });
+    });
+
+    submitBtn.addEventListener("click", async () => {
+      okMsg.style.display = "none";
+      warnMsg.style.display = "none";
+      errMsg.style.display = "none";
+
+      const err = validate();
+      if (err) {
+        showOnly(errMsg, err);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const old = submitBtn.textContent;
+      submitBtn.textContent = "Submitting...";
+
+      try {
+        await submitOnce(buildPayload());
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = old;
+        setPending(getPending());
+      }
+    });
+
+    retryBtn.addEventListener("click", retryPending);
+
+    clearBtn.addEventListener("click", () => {
+      clearPending();
+      showOnly(okMsg, "Pending cleared ✅");
+    });
+
+    // Init
+    (function init(){
+      updateScoreDisplay();
+      setPending(getPending());
+      nameInput.focus();
+    })();
+  </script>
+</body>
+</html>
